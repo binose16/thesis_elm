@@ -1,0 +1,14 @@
+HIDDEN NEURON RANGE	OPTIMAL HIDDEN NEURON
+1 - 100	91 neurons
+101 - 200	177 neurons
+201 - 300	297 neurons
+301 - 400	321 neurons
+401 - 500	421 neurons
+501 - 600	574 neurons
+601 - 700	672 neurons
+701 - 800	747 neurons
+801 - 900	873 neurons
+901 - 1000	984 neurons
+1 - 500	452 neurons
+501 - 1000	607 neurons
+1 - 1000	781 neurons

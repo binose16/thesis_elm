@@ -5,6 +5,8 @@ import numpy as np
 from pathlib import Path
 import sys
 from PIL import Image, ImageTk
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 # Add cores directory to path
 sys.path.append(str(Path(__file__).parent / 'cores'))
@@ -137,6 +139,15 @@ class HeatIndexForecastingSystem:
         # Metrics Display (in side panel)
         self.create_standard_metrics_display(container)
 
+        # Compare Models Button
+        compare_card = self.create_card(container, "Model Comparison")
+        compare_btn = self.create_button(
+            compare_card, "📊 Compare Models",
+            self.show_model_comparison,
+            '#ff6b6b'
+        )
+        compare_btn.pack(fill='x', pady=5)
+
         # Right panel for results
         right = tk.Frame(self.standard_frame, bg='#16213e', relief='flat', bd=0)
         right.pack(side='right', fill='both', expand=True)
@@ -234,79 +245,61 @@ class HeatIndexForecastingSystem:
 
     def setup_standard_results(self, parent):
         """Setup Standard ELM results panel"""
-        container = tk.Frame(parent, bg='#16213e')
-        container.pack(fill='both', expand=True, padx=20, pady=20)
+        # Single scrollable container for everything
+        canvas = tk.Canvas(parent, bg='#16213e', highlightthickness=0)
+        scrollbar = tk.Scrollbar(parent, orient="vertical", command=canvas.yview)
+        self.standard_scrollable_frame = tk.Frame(canvas, bg='#16213e')
 
-        # Forecast Display
-        self.create_standard_forecast_display(container)
+        self.standard_scrollable_frame.bind(
+            "<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.create_window((0, 0), window=self.standard_scrollable_frame, anchor="nw", width=canvas.winfo_width())
+        
+        # Bind canvas width changes to update window width
+        def on_canvas_configure(event):
+            canvas.itemconfig(canvas.find_withtag("all")[0], width=event.width)
+        canvas.bind("<Configure>", on_canvas_configure)
 
-        # SOP Tabs
-        style = ttk.Style()
-        style.configure('SOP.TNotebook', background='#16213e', borderwidth=0)
-        style.configure(
-            'SOP.TNotebook.Tab',
-            background='#0f3460',
-            foreground='#ffffff',
-            padding=[15, 8],
-            font=('Segoe UI', 9, 'bold')
-        )
-        style.map(
-            'SOP.TNotebook.Tab',
-            background=[('selected', '#e94560')],
-            foreground=[('selected', '#ffffff')]
-        )
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.pack(side="left", fill="both", expand=True, padx=20, pady=20)
+        scrollbar.pack(side="right", fill="y", padx=(0, 20), pady=20)
 
-        self.standard_notebook = ttk.Notebook(container, style='SOP.TNotebook')
-        self.standard_notebook.pack(fill='both', expand=True)
+        # Add forecast display at the top
+        self.create_standard_forecast_display(self.standard_scrollable_frame)
+        
+        # Add spacing
+        tk.Frame(self.standard_scrollable_frame, bg='#16213e', height=30).pack()
 
-        self.standard_sop1_frame = tk.Frame(self.standard_notebook, bg='#0f3460')
-        self.standard_notebook.add(self.standard_sop1_frame, text='SOP 1')
-
-        self.standard_sop2_frame = tk.Frame(self.standard_notebook, bg='#0f3460')
-        self.standard_notebook.add(self.standard_sop2_frame, text='SOP 2')
-
-        self.standard_sop3_frame = tk.Frame(self.standard_notebook, bg='#0f3460')
-        self.standard_notebook.add(self.standard_sop3_frame, text='SOP 3')
-
-        self.populate_standard_sop_tabs()
+        # Populate all SOPs below the forecast
+        self.populate_standard_sop_tabs(parent=self.standard_scrollable_frame)
 
     def setup_enhanced_results(self, parent):
         """Setup Enhanced ELM results panel"""
-        container = tk.Frame(parent, bg='#16213e')
-        container.pack(fill='both', expand=True, padx=20, pady=20)
+        # Single scrollable container for everything
+        canvas = tk.Canvas(parent, bg='#16213e', highlightthickness=0)
+        scrollbar = tk.Scrollbar(parent, orient="vertical", command=canvas.yview)
+        self.enhanced_scrollable_frame = tk.Frame(canvas, bg='#16213e')
 
-        # Forecast Display
-        self.create_enhanced_forecast_display(container)
+        self.enhanced_scrollable_frame.bind(
+            "<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.create_window((0, 0), window=self.enhanced_scrollable_frame, anchor="nw", width=canvas.winfo_width())
+        
+        # Bind canvas width changes to update window width
+        def on_canvas_configure(event):
+            canvas.itemconfig(canvas.find_withtag("all")[0], width=event.width)
+        canvas.bind("<Configure>", on_canvas_configure)
 
-        # SOP Tabs
-        style = ttk.Style()
-        style.configure('SOP.TNotebook', background='#16213e', borderwidth=0)
-        style.configure(
-            'SOP.TNotebook.Tab',
-            background='#0f3460',
-            foreground='#ffffff',
-            padding=[15, 8],
-            font=('Segoe UI', 9, 'bold')
-        )
-        style.map(
-            'SOP.TNotebook.Tab',
-            background=[('selected', '#e94560')],
-            foreground=[('selected', '#ffffff')]
-        )
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.pack(side="left", fill="both", expand=True, padx=20, pady=20)
+        scrollbar.pack(side="right", fill="y", padx=(0, 20), pady=20)
 
-        self.enhanced_notebook = ttk.Notebook(container, style='SOP.TNotebook')
-        self.enhanced_notebook.pack(fill='both', expand=True)
+        # Add forecast display at the top
+        self.create_enhanced_forecast_display(self.enhanced_scrollable_frame)
+        
+        # Add spacing
+        tk.Frame(self.enhanced_scrollable_frame, bg='#16213e', height=30).pack()
 
-        self.enhanced_sop1_frame = tk.Frame(self.enhanced_notebook, bg='#0f3460')
-        self.enhanced_notebook.add(self.enhanced_sop1_frame, text='SOP 1')
-
-        self.enhanced_sop2_frame = tk.Frame(self.enhanced_notebook, bg='#0f3460')
-        self.enhanced_notebook.add(self.enhanced_sop2_frame, text='SOP 2')
-
-        self.enhanced_sop3_frame = tk.Frame(self.enhanced_notebook, bg='#0f3460')
-        self.enhanced_notebook.add(self.enhanced_sop3_frame, text='SOP 3')
-
-        self.populate_enhanced_sop_tabs()
+        # Populate all SOPs below the forecast
+        self.populate_enhanced_sop_tabs(parent=self.enhanced_scrollable_frame)
 
     def create_standard_forecast_display(self, parent):
         """Create Standard ELM forecast display"""
@@ -319,7 +312,7 @@ class HeatIndexForecastingSystem:
             font=('Segoe UI', 16, 'bold'),
             bg='#16213e',
             fg='#ffffff'
-        ).pack(side='left')
+        ).pack(anchor='w')
 
         forecast_card = tk.Frame(parent, bg='#0f3460', height=200)
         forecast_card.pack(fill='x')
@@ -366,7 +359,7 @@ class HeatIndexForecastingSystem:
             font=('Segoe UI', 16, 'bold'),
             bg='#16213e',
             fg='#ffffff'
-        ).pack(side='left')
+        ).pack(anchor='w')
 
         forecast_card = tk.Frame(parent, bg='#0f3460', height=200)
         forecast_card.pack(fill='x')
@@ -524,6 +517,56 @@ class HeatIndexForecastingSystem:
             height=2
         )
 
+    def show_custom_dialog(self, title, message):
+        """Show a custom dialog with larger text, similar to messagebox but bigger"""
+        dialog = tk.Toplevel(self.root)
+        dialog.title(title)
+        dialog.configure(bg='SystemButtonFace')
+        dialog.transient(self.root)
+        dialog.grab_set()
+        
+        # Message text with font size 12
+        message_label = tk.Label(
+            dialog,
+            text=message,
+            font=('Segoe UI', 12),
+            bg='SystemButtonFace',
+            fg='SystemWindowText',
+            justify='left'
+        )
+        message_label.pack(pady=25, padx=30, anchor='w')
+        
+        # OK button frame
+        button_frame = tk.Frame(dialog, bg='SystemButtonFace')
+        button_frame.pack(side='bottom', fill='x', pady=15)
+        
+        ok_btn = tk.Button(
+            button_frame,
+            text="OK",
+            command=dialog.destroy,
+            font=('Segoe UI', 10),
+            width=10,
+            height=1
+        )
+        ok_btn.pack()
+        
+        # Update to get actual size, then resize to fit content
+        dialog.update_idletasks()
+        width = max(400, message_label.winfo_reqwidth() + 60)
+        height = message_label.winfo_reqheight() + ok_btn.winfo_reqheight() + 80
+        
+        # Center the dialog on the screen
+        x = (dialog.winfo_screenwidth() // 2) - (width // 2)
+        y = (dialog.winfo_screenheight() // 2) - (height // 2)
+        dialog.geometry(f"{width}x{height}+{x}+{y}")
+        
+        # Make Enter key close the dialog
+        dialog.bind('<Return>', lambda e: dialog.destroy())
+        dialog.bind('<Escape>', lambda e: dialog.destroy())
+        ok_btn.focus_set()
+        
+        dialog.wait_window()
+
     def auto_load_dataset(self):
         """Load dataset"""
         default_path = Path(__file__).parent / 'data' / 'heat_index_with_HI.csv'
@@ -571,14 +614,20 @@ class HeatIndexForecastingSystem:
                 return
 
             model = StandardELM(hidden_neurons=neurons)
-            model.fit(self.X_train, self.y_train)
+            model.fit(self.X_train, self.y_train)  # Train on training data only
             self.current_model_standard = model
 
+            # ===== FORECAST COMPARISON HAPPENS HERE =====
+            # Step 1: Make predictions on TEST data (never seen during training)
             y_pred = model.predict(self.X_test)
+            
+            # Step 2: Convert predictions and actual values back to original scale (°C)
             pred_original = self.scaler_y.inverse_transform(y_pred.reshape(-1, 1)).flatten()
             y_test_original = self.scaler_y.inverse_transform(self.y_test.reshape(-1, 1)).flatten()
             
-            # Calculate metrics
+            # Step 3: Compare predictions vs actual values to calculate metrics
+            # This compares: pred_original[i] vs y_test_original[i] for each test sample
+            # Then calculates: RMSE, MSE, MAE, MAPE
             self.standard_metrics = calculate_all_metrics(y_test_original, pred_original)
             
             # Calculate accuracy (R² score)
@@ -596,13 +645,9 @@ class HeatIndexForecastingSystem:
                 fg='#00ff88'
             )
 
-            messagebox.showinfo(
+            self.show_custom_dialog(
                 "Success",
-                f"Forecasting complete!\n"
-                f"Model: Standard ELM\n"
-                f"Neurons: {model.hidden_neurons}\n"
-                f"Accuracy: {self.standard_accuracy*100:.2f}%\n"
-                f"Today's Heat Index: {today_prediction:.1f}°C"
+                f"Forecasting complete!\n\nModel: Standard ELM\nNeurons: {model.hidden_neurons}\nAccuracy: {self.standard_accuracy*100:.2f}%\nToday's Heat Index: {today_prediction:.1f}°C"
             )
 
         except Exception as e:
@@ -641,14 +686,20 @@ class HeatIndexForecastingSystem:
             self.root.update()
 
             model = EnhancedELM(hidden_neurons=optimal, num_layers=2, random_state=42)
-            model.fit(self.X_train, self.y_train)
+            model.fit(self.X_train, self.y_train)  # Train on training data only
             self.current_model_enhanced = model
 
+            # ===== FORECAST COMPARISON HAPPENS HERE =====
+            # Step 1: Make predictions on TEST data (never seen during training)
             y_pred = model.predict(self.X_test)
+            
+            # Step 2: Convert predictions and actual values back to original scale (°C)
             pred_original = self.scaler_y.inverse_transform(y_pred.reshape(-1, 1)).flatten()
             y_test_original = self.scaler_y.inverse_transform(self.y_test.reshape(-1, 1)).flatten()
             
-            # Calculate metrics
+            # Step 3: Compare predictions vs actual values to calculate metrics
+            # This compares: pred_original[i] vs y_test_original[i] for each test sample
+            # Then calculates: RMSE, MSE, MAE, MAPE
             self.enhanced_metrics = calculate_all_metrics(y_test_original, pred_original)
             
             # Calculate accuracy (R² score)
@@ -666,13 +717,9 @@ class HeatIndexForecastingSystem:
                 fg='#00ff88'
             )
 
-            messagebox.showinfo(
+            self.show_custom_dialog(
                 "Success",
-                f"Forecasting complete!\n"
-                f"Model: Enhanced ELM\n"
-                f"Optimal Neurons: {optimal}\n"
-                f"Accuracy: {self.enhanced_accuracy*100:.2f}%\n"
-                f"Today's Heat Index: {today_prediction:.1f}°C"
+                f"Forecasting complete!\n\nModel: Enhanced ELM\nOptimal Neurons: {optimal}\nAccuracy: {self.enhanced_accuracy*100:.2f}%\nToday's Heat Index: {today_prediction:.1f}°C"
             )
 
         except Exception as e:
@@ -719,17 +766,17 @@ class HeatIndexForecastingSystem:
             self.enhanced_mse_label.config(text=f"MSE: {self.enhanced_metrics['MSE']:.4f}")
             self.enhanced_mae_label.config(text=f"MAE: {self.enhanced_metrics['MAE']:.4f}")
 
-    def populate_standard_sop_tabs(self):
-        """Populate Standard ELM SOP tabs"""
-        self.create_standard_sop1()
-        self.create_standard_sop2()
-        self.create_standard_sop3()
+    def populate_standard_sop_tabs(self, parent):
+        """Populate Standard ELM SOP sections vertically in scrollable area"""
+        self.create_standard_sop1(parent)
+        self.create_standard_sop2(parent)
+        self.create_standard_sop3(parent)
 
-    def populate_enhanced_sop_tabs(self):
-        """Populate Enhanced ELM SOP tabs"""
-        self.create_enhanced_sop1()
-        self.create_enhanced_sop2()
-        self.create_enhanced_sop3()
+    def populate_enhanced_sop_tabs(self, parent):
+        """Populate Enhanced ELM SOP sections vertically in scrollable area"""
+        self.create_enhanced_sop1(parent)
+        self.create_enhanced_sop2(parent)
+        self.create_enhanced_sop3(parent)
 
     # ---------- Image Loader (Standardized) ----------
     def _load_and_place_image(self, parent_frame: tk.Frame, filename: str, max_size=(450, 300)):
@@ -764,57 +811,30 @@ class HeatIndexForecastingSystem:
             return None
 
     # ---------- SOP 1: Side-by-Side (Image Left, Table Right) ----------
-    # Image aspect ratio 640:443 preserved. 
-    # Calculation: Max width ~530px to fit table. H = 530*(443/640) = ~366
-    def create_standard_sop1(self):
-        canvas = tk.Canvas(self.standard_sop1_frame, bg='#0f3460', highlightthickness=0)
-        scrollbar = tk.Scrollbar(self.standard_sop1_frame, orient="vertical", command=canvas.yview)
-        scrollable_frame = tk.Frame(canvas, bg='#0f3460')
+    def create_standard_sop1(self, parent):
+        # Title
+        tk.Label(parent, text="Single Layer Algorithms for Heat Index Forecasting", 
+                 font=('Segoe UI', 14, 'bold'), bg='#16213e', fg='#00ff88').pack(pady=(20, 15))
 
-        def update_scroll_region(event=None):
-            canvas.configure(scrollregion=canvas.bbox("all"))
-            # Center the content horizontally
-            canvas.update_idletasks()
-            canvas_width = canvas.winfo_width()
-            frame_width = scrollable_frame.winfo_reqwidth()
-            if frame_width < canvas_width and canvas_width > 1:
-                canvas.coords(canvas_window, canvas_width // 2, 0)
-        
-        scrollable_frame.bind("<Configure>", update_scroll_region)
-        canvas.bind("<Configure>", update_scroll_region)
-        canvas_window = canvas.create_window(0, 0, window=scrollable_frame, anchor="n")
-        canvas.configure(yscrollcommand=scrollbar.set)
-        update_scroll_region()
+        # Container for content
+        container = tk.Frame(parent, bg='#0f3460')
+        container.pack(fill='x', padx=20, pady=10)
 
-        # Main Center Grid
-        scrollable_frame.grid_columnconfigure(0, weight=1)
-        scrollable_frame.grid_columnconfigure(1, weight=0)
-        scrollable_frame.grid_columnconfigure(2, weight=1)
-        scrollable_frame.grid_rowconfigure(0, weight=1)
-
-        container = tk.Frame(scrollable_frame, bg='#0f3460')
-        container.grid(row=0, column=1, padx=10, pady=20, sticky='n')
-
-        tk.Label(container, text="Single Layer Algorithms for Heat Index Forecasting", 
-                 font=('Segoe UI', 12, 'bold'), bg='#0f3460', fg='#00ff88').pack(pady=(0, 15))
-
-        # Content Grid (Left=Image, Right=Table) - Centered
+        # Content Grid (Left=Image, Right=Table)
         content_frame = tk.Frame(container, bg='#0f3460')
-        content_frame.pack()
+        content_frame.pack(pady=20)
 
         # --- LEFT: IMAGE (640x443 Ratio) ---
-        # Scaled to ~450px width (smaller)
         img_frame = tk.Frame(content_frame, bg='#c8e6f5', width=450, height=310) 
-        img_frame.pack(side='left', padx=(0, 15))
+        img_frame.pack(side='left', padx=(20, 15))
         img_frame.pack_propagate(False)
         self._load_and_place_image(img_frame, "sop1_standard.png", max_size=(450, 310))
 
-        # --- RIGHT: TABLE (No borders - matching background) ---
+        # --- RIGHT: TABLE ---
         table_frame = tk.Frame(content_frame, bg='#0f3460', width=280)
-        table_frame.pack(side='right', fill='y')
+        table_frame.pack(side='right', fill='y', padx=(0, 20))
         table_frame.pack_propagate(False)
         
-        # Table Header (no border - same background, reduced spacing)
         header = tk.Frame(table_frame, bg='#0f3460', height=35)
         header.pack(fill='x')
         header.grid_columnconfigure(0, weight=1)
@@ -831,59 +851,31 @@ class HeatIndexForecastingSystem:
             tk.Label(row, text=algo, bg='#0f3460', fg='#fff').grid(row=0, column=0, sticky='w', padx=5)
             tk.Label(row, text=rmse, bg='#0f3460', fg='#fff', width=8).grid(row=0, column=1, sticky='e', padx=5)
 
-        canvas.pack(side="left", fill="both", expand=True)
-        scrollbar.pack(side="right", fill="y")
-
     # ---------- SOP 2: Side-by-Side (Image Left, Metrics Right) ----------
-    # Image aspect ratio 1400:600 preserved.
-    # Calculation: Max width ~530px to fit metrics. H = 530*(600/1400) = ~227
-    def create_standard_sop2(self):
-        canvas = tk.Canvas(self.standard_sop2_frame, bg='#0f3460', highlightthickness=0)
-        scrollbar = tk.Scrollbar(self.standard_sop2_frame, orient="vertical", command=canvas.yview)
-        scrollable_frame = tk.Frame(canvas, bg='#0f3460')
+    def create_standard_sop2(self, parent):
+        # Title
+        tk.Label(parent, text="ELM Instability Analysis (100 Trials)", 
+                 font=('Segoe UI', 14, 'bold'), bg='#16213e', fg='#00ff88').pack(pady=(20, 15))
 
-        def update_scroll_region(event=None):
-            canvas.configure(scrollregion=canvas.bbox("all"))
-            # Center the content horizontally
-            canvas.update_idletasks()
-            canvas_width = canvas.winfo_width()
-            frame_width = scrollable_frame.winfo_reqwidth()
-            if frame_width < canvas_width and canvas_width > 1:
-                canvas.coords(canvas_window, canvas_width // 2, 0)
-        
-        scrollable_frame.bind("<Configure>", update_scroll_region)
-        canvas.bind("<Configure>", update_scroll_region)
-        canvas_window = canvas.create_window(0, 0, window=scrollable_frame, anchor="n")
-        canvas.configure(yscrollcommand=scrollbar.set)
-        update_scroll_region()
+        # Container for content
+        container = tk.Frame(parent, bg='#0f3460')
+        container.pack(fill='x', padx=20, pady=10)
 
-        scrollable_frame.grid_columnconfigure(0, weight=1)
-        scrollable_frame.grid_columnconfigure(1, weight=0)
-        scrollable_frame.grid_columnconfigure(2, weight=1)
-        scrollable_frame.grid_rowconfigure(0, weight=1)
-
-        container = tk.Frame(scrollable_frame, bg='#0f3460')
-        container.grid(row=0, column=1, padx=10, pady=20, sticky='n')
-
-        tk.Label(container, text="ELM Instability Analysis (100 Trials)", 
-                 font=('Segoe UI', 12, 'bold'), bg='#0f3460', fg='#00ff88').pack(pady=(0, 15))
-
-        # Content Grid - Centered
+        # Content Grid
         content_frame = tk.Frame(container, bg='#0f3460')
-        content_frame.pack()
+        content_frame.pack(pady=20)
 
-        # --- LEFT: IMAGE (1400x600 Ratio) - Bigger ---
+        # --- LEFT: IMAGE (1400x600 Ratio) ---
         img_frame = tk.Frame(content_frame, bg='#c8e6f5', width=750, height=321)
-        img_frame.pack(side='left', padx=(0, 15))
+        img_frame.pack(side='left', padx=(20, 15))
         img_frame.pack_propagate(False)
         self._load_and_place_image(img_frame, "sop2_standard.png", max_size=(750, 321))
 
-        # --- RIGHT: METRICS (No borders - matching background, reduced spacing) ---
+        # --- RIGHT: METRICS ---
         metrics_frame = tk.Frame(content_frame, bg='#0f3460', width=280)
-        metrics_frame.pack(side='right', fill='y')
+        metrics_frame.pack(side='right', fill='y', padx=(0, 20))
         metrics_frame.pack_propagate(False)
         
-        # Center the metrics vertically inside the right panel
         metrics_content = tk.Frame(metrics_frame, bg='#0f3460')
         metrics_content.place(relx=0.5, rely=0.5, anchor='center', width=260)
 
@@ -898,94 +890,41 @@ class HeatIndexForecastingSystem:
             tk.Label(row, text=lbl, bg='#0f3460', fg='#fff', font=('Segoe UI', 9, 'bold')).grid(row=0, column=0, sticky='w', padx=5)
             tk.Label(row, text=val, bg='#0f3460', fg='#fff', font=('Segoe UI', 9)).grid(row=0, column=1, sticky='e', padx=5)
 
-        canvas.pack(side="left", fill="both", expand=True)
-        scrollbar.pack(side="right", fill="y")
-
     # ---------- SOP 3: Centered Image ----------
-    # Image aspect ratio 1328:630 preserved.
-    # Calculation: Fits in 750px width. H = 750*(630/1328) = ~355
-    def create_standard_sop3(self):
-        canvas = tk.Canvas(self.standard_sop3_frame, bg='#0f3460', highlightthickness=0)
-        scrollbar = tk.Scrollbar(self.standard_sop3_frame, orient="vertical", command=canvas.yview)
-        scrollable_frame = tk.Frame(canvas, bg='#0f3460')
+    def create_standard_sop3(self, parent):
+        # Title
+        tk.Label(parent, text="Underfitting and Overfitting in ELM", 
+                 font=('Segoe UI', 14, 'bold'), bg='#16213e', fg='#00ff88').pack(pady=(20, 15))
 
-        def update_scroll_region(event=None):
-            canvas.configure(scrollregion=canvas.bbox("all"))
-            # Center the content horizontally
-            canvas.update_idletasks()
-            canvas_width = canvas.winfo_width()
-            frame_width = scrollable_frame.winfo_reqwidth()
-            if frame_width < canvas_width and canvas_width > 1:
-                canvas.coords(canvas_window, canvas_width // 2, 0)
-        
-        scrollable_frame.bind("<Configure>", update_scroll_region)
-        canvas.bind("<Configure>", update_scroll_region)
-        canvas_window = canvas.create_window(0, 0, window=scrollable_frame, anchor="center")
-        canvas.configure(yscrollcommand=scrollbar.set)
-        update_scroll_region()
-
-        scrollable_frame.grid_columnconfigure(0, weight=1)
-        scrollable_frame.grid_columnconfigure(1, weight=0)
-        scrollable_frame.grid_columnconfigure(2, weight=1)
-        scrollable_frame.grid_rowconfigure(0, weight=1)
-
-        container = tk.Frame(scrollable_frame, bg='#0f3460')
-        container.grid(row=0, column=1, padx=20, pady=20, sticky='n')
-
-        tk.Label(container, text="Underfitting and Overfitting in ELM", 
-                 font=('Segoe UI', 12, 'bold'), bg='#0f3460', fg='#00ff88').pack(pady=(0, 15))
+        # Container for content
+        container = tk.Frame(parent, bg='#0f3460')
+        container.pack(fill='x', padx=20, pady=10)
 
         # --- IMAGE (Centered) ---
         img_frame = tk.Frame(container, bg='#c8e6f5', width=650, height=310)
-        img_frame.pack()
+        img_frame.pack(pady=20)
         img_frame.pack_propagate(False)
         self._load_and_place_image(img_frame, "sop3_standard.png", max_size=(650, 310))
 
-        canvas.pack(side="left", fill="both", expand=True)
-        scrollbar.pack(side="right", fill="y")
-
     # ---------- ENHANCED SOP (Standardized Centered) ----------
-    def create_enhanced_sop1(self):
-        self._create_enhanced_generic(self.enhanced_sop1_frame, "sop1_enhanced.png", "Enhanced ELM - SOP 1")
-    def create_enhanced_sop2(self):
-        self._create_enhanced_generic(self.enhanced_sop2_frame, "sop2_enhanced.png", "Enhanced ELM - SOP 2")
-    def create_enhanced_sop3(self):
-        self._create_enhanced_generic(self.enhanced_sop3_frame, "sop3_enhanced.png", "Enhanced ELM - SOP 3")
+    def create_enhanced_sop1(self, parent):
+        self._create_enhanced_generic(parent, "sop1_enhanced.png", "Enhanced ELM - SOP 1")
+    def create_enhanced_sop2(self, parent):
+        self._create_enhanced_generic(parent, "sop2_enhanced.png", "Enhanced ELM - SOP 2")
+    def create_enhanced_sop3(self, parent):
+        self._create_enhanced_generic(parent, "sop3_enhanced.png", "Enhanced ELM - SOP 3")
 
-    def _create_enhanced_generic(self, frame, img_name, title):
-        for w in frame.winfo_children(): w.destroy()
-        import tkinter as tk
-        # Use canvas for scrollable content with proper centering
-        canvas = tk.Canvas(frame, bg='#0f3460', highlightthickness=0)
-        scrollbar = tk.Scrollbar(frame, orient="vertical", command=canvas.yview)
-        scrollable_frame = tk.Frame(canvas, bg='#0f3460')
+    def _create_enhanced_generic(self, parent, img_name, title):
+        # Title
+        tk.Label(parent, text=title, font=('Segoe UI', 14, 'bold'), bg='#16213e', fg='#00ff88').pack(pady=(20, 15))
 
-        def update_scroll_region(event=None):
-            canvas.configure(scrollregion=canvas.bbox("all"))
-            canvas.update_idletasks()
-            canvas_width = canvas.winfo_width()
-            frame_width = scrollable_frame.winfo_reqwidth()
-            if frame_width < canvas_width and canvas_width > 1:
-                canvas.coords(canvas_window, canvas_width // 2, 0)
-
-        scrollable_frame.bind("<Configure>", update_scroll_region)
-        canvas.bind("<Configure>", update_scroll_region)
-        canvas_window = canvas.create_window(0, 0, window=scrollable_frame, anchor="n")
-        canvas.configure(yscrollcommand=scrollbar.set)
-
-        scrollable_frame.grid_columnconfigure(0, weight=1)
-        scrollable_frame.grid_columnconfigure(1, weight=0)
-        scrollable_frame.grid_columnconfigure(2, weight=1)
-        scrollable_frame.grid_rowconfigure(0, weight=1)
-
-        container = tk.Frame(scrollable_frame, bg='#0f3460')
-        container.grid(row=0, column=1, padx=20, pady=20, sticky='n')
-
-        tk.Label(container, text=title, font=('Segoe UI', 12, 'bold'), bg='#0f3460', fg='#00ff88').pack(pady=10)
+        # Container for content
+        container = tk.Frame(parent, bg='#0f3460')
+        container.pack(fill='x', padx=20, pady=10)
 
         # --- Content Row: Image | Table or Metrics --- #
         content_row = tk.Frame(container, bg='#0f3460')
-        content_row.pack(fill='both', expand=True)
+        content_row.pack(pady=20)
 
         # --- IMAGE ---
         if "SOP 1" in title or "SOP 3" in title:
@@ -994,14 +933,14 @@ class HeatIndexForecastingSystem:
         else:
             img_holder = tk.Frame(content_row, bg='#c8e6f5', width=850, height=364)
             max_img_size = (850, 364)
-        img_holder.pack(side='left', padx=(0, 15), pady=10)
+        img_holder.pack(side='left', padx=(20, 15), pady=10)
         img_holder.pack_propagate(False)
         self._load_and_place_image(img_holder, img_name, max_size=max_img_size)
 
         # --- RESULT PANEL ---
         if "SOP 1" in title:
             table_frame = tk.Frame(content_row, bg='#0f3460', width=280)
-            table_frame.pack(side='right', fill='y')
+            table_frame.pack(side='right', fill='y', padx=(0, 20))
             table_frame.pack_propagate(False)
             header = tk.Frame(table_frame, bg='#0f3460', height=35)
             header.pack(fill='x')
@@ -1023,7 +962,7 @@ class HeatIndexForecastingSystem:
                 tk.Label(row, text=val, bg='#0f3460', fg='#fff', width=8).grid(row=0, column=1, sticky='e', padx=5)
         elif "SOP 2" in title:
             metrics_frame = tk.Frame(content_row, bg='#0f3460', width=280)
-            metrics_frame.pack(side='right', fill='y')
+            metrics_frame.pack(side='right', fill='y', padx=(0, 20))
             metrics_frame.pack_propagate(False)
             metrics_content = tk.Frame(metrics_frame, bg='#0f3460')
             metrics_content.place(relx=0.5, rely=0.5, anchor='center', width=260)
@@ -1041,9 +980,116 @@ class HeatIndexForecastingSystem:
                 tk.Label(row, text=lbl, bg='#0f3460', fg='#fff', font=('Segoe UI', 9, 'bold')).grid(row=0, column=0, sticky='w', padx=5)
                 tk.Label(row, text=val, bg='#0f3460', fg='#fff', font=('Segoe UI', 9)).grid(row=0, column=1, sticky='e', padx=5)
         # SOP 3: only image
-        canvas.pack(side="left", fill="both", expand=True)
-        scrollbar.pack(side="right", fill="y")
-        update_scroll_region()
+
+    def show_model_comparison(self):
+        """Show bar graph comparison between Standard ELM and Enhanced ELM"""
+        # Check if both models have been trained
+        if self.current_model_standard is None:
+            messagebox.showwarning("Warning", "Please run Standard ELM forecast first!")
+            return
+        
+        if self.current_model_enhanced is None:
+            messagebox.showwarning("Warning", "Please run Enhanced ELM forecast first!")
+            return
+        
+        if self.standard_metrics is None or self.enhanced_metrics is None:
+            messagebox.showwarning("Warning", "Both models must be trained to compare!")
+            return
+        
+        # Calculate prediction errors for std dev
+        y_pred_standard = self.current_model_standard.predict(self.X_test)
+        pred_standard_original = self.scaler_y.inverse_transform(y_pred_standard.reshape(-1, 1)).flatten()
+        y_test_original = self.scaler_y.inverse_transform(self.y_test.reshape(-1, 1)).flatten()
+        standard_errors = y_test_original - pred_standard_original
+        standard_std = np.std(standard_errors)
+        
+        y_pred_enhanced = self.current_model_enhanced.predict(self.X_test)
+        pred_enhanced_original = self.scaler_y.inverse_transform(y_pred_enhanced.reshape(-1, 1)).flatten()
+        enhanced_errors = y_test_original - pred_enhanced_original
+        enhanced_std = np.std(enhanced_errors)
+        
+        # Prepare data for comparison
+        metrics = ['Accuracy (%)', 'RMSE', 'MSE', 'MAE', 'Std Dev']
+        standard_values = [
+            self.standard_accuracy * 100 if self.standard_accuracy is not None else 0,
+            self.standard_metrics['RMSE'],
+            self.standard_metrics['MSE'],
+            self.standard_metrics['MAE'],
+            standard_std
+        ]
+        enhanced_values = [
+            self.enhanced_accuracy * 100 if self.enhanced_accuracy is not None else 0,
+            self.enhanced_metrics['RMSE'],
+            self.enhanced_metrics['MSE'],
+            self.enhanced_metrics['MAE'],
+            enhanced_std
+        ]
+        
+        # Create comparison window
+        comparison_window = tk.Toplevel(self.root)
+        comparison_window.title("Model Comparison: Standard ELM vs Enhanced ELM")
+        comparison_window.geometry("800x600")
+        comparison_window.configure(bg='#1a1a2e')
+        comparison_window.transient(self.root)
+        
+        # Create matplotlib figure
+        fig, ax = plt.subplots(figsize=(10, 6), facecolor='#1a1a2e')
+        ax.set_facecolor('#1a1a2e')
+        
+        x = np.arange(len(metrics))
+        width = 0.35
+        
+        # Create bars
+        bars1 = ax.bar(x - width/2, standard_values, width, label='Standard ELM', 
+                      color='#00d9ff', alpha=0.8)
+        bars2 = ax.bar(x + width/2, enhanced_values, width, label='Enhanced ELM', 
+                      color='#e94560', alpha=0.8)
+        
+        # Customize the plot
+        ax.set_xlabel('Metrics', fontsize=12, color='white', fontweight='bold')
+        ax.set_ylabel('Values', fontsize=12, color='white', fontweight='bold')
+        ax.set_title('Model Performance Comparison', fontsize=14, color='white', fontweight='bold', pad=20)
+        ax.set_xticks(x)
+        ax.set_xticklabels(metrics, color='white', fontsize=10)
+        ax.tick_params(colors='white')
+        ax.legend(fontsize=10, facecolor='#16213e', edgecolor='white', labelcolor='white')
+        ax.grid(True, alpha=0.3, color='gray', linestyle='--')
+        
+        # Add value labels on bars
+        for bars in [bars1, bars2]:
+            for bar in bars:
+                height = bar.get_height()
+                ax.text(bar.get_x() + bar.get_width()/2., height,
+                       f'{height:.4f}',
+                       ha='center', va='bottom', color='white', fontsize=8, fontweight='bold')
+        
+        # Adjust layout
+        plt.tight_layout()
+        
+        # Embed in tkinter window
+        canvas = FigureCanvasTkAgg(fig, comparison_window)
+        canvas.draw()
+        canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+        
+        # Close button
+        close_btn_frame = tk.Frame(comparison_window, bg='#1a1a2e')
+        close_btn_frame.pack(pady=10)
+        
+        close_btn = tk.Button(
+            close_btn_frame,
+            text="Close",
+            command=comparison_window.destroy,
+            font=('Segoe UI', 10, 'bold'),
+            bg='#e94560',
+            fg='#ffffff',
+            activebackground='#cc0000',
+            activeforeground='#ffffff',
+            relief='flat',
+            cursor='hand2',
+            width=15,
+            height=2
+        )
+        close_btn.pack()
 
     def classify_heat_index(self, hi):
         if hi < 27: return "Normal", "#00ff88"

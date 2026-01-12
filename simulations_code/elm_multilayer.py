@@ -1,10 +1,18 @@
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from pathlib import Path
+import sys
 from sklearn.model_selection import TimeSeriesSplit, train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error
-from heat_index_system.cores.enhanced_elm import EnhancedELM
+
+# Allow running the script directly by adding project root to sys.path
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from cores.enhanced_elm import EnhancedELM
 
 # TensorFlow / Keras
 from tensorflow.keras.models import Sequential

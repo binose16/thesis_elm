@@ -842,7 +842,7 @@ class HeatIndexForecastingSystem:
         tk.Label(header, text="Algorithm", font=('Segoe UI', 10, 'bold'), bg='#0f3460', fg='#fff').grid(row=0, column=0, sticky='w', padx=5)
         tk.Label(header, text="RMSE", font=('Segoe UI', 10, 'bold'), bg='#0f3460', fg='#fff', width=8).grid(row=0, column=1, sticky='e', padx=5)
 
-        data = [("ELM", "4.4105"), ("ANN", "3.3238"), ("MLP", "3.1172")]
+        data = [("ELM", "1.3349"), ("ANN", "0.2753"), ("MLP", "0.5239")]
         for algo, rmse in data:
             row = tk.Frame(table_frame, bg='#0f3460', height=30)
             row.pack(fill='x', pady=1)
@@ -881,7 +881,7 @@ class HeatIndexForecastingSystem:
 
         tk.Label(metrics_content, text="Metrics:", font=('Segoe UI', 11, 'bold'), bg='#0f3460', fg='#fff').pack(anchor='w', pady=(0,5))
         
-        metrics = [("MSE Range:", "1.54 - 2.34"), ("Mean MSE:", "1.84214"), ("Std Dev:", "0.14982")]
+        metrics = [("MSE Range:", "0.21 to 0.29"), ("Mean MSE:", "0.25004"), ("Std. Dev:", "0.01475")]
         for lbl, val in metrics:
             row = tk.Frame(metrics_content, bg='#0f3460', height=30)
             row.pack(fill='x', pady=1)
@@ -931,9 +931,10 @@ class HeatIndexForecastingSystem:
             img_holder = tk.Frame(content_row, bg='#c8e6f5', width=600, height=340)
             max_img_size = (600, 340)
         else:
-            img_holder = tk.Frame(content_row, bg='#c8e6f5', width=850, height=364)
-            max_img_size = (850, 364)
-        img_holder.pack(side='left', padx=(20, 15), pady=10)
+            # SOP 2: Match Standard ELM format (750x321)
+            img_holder = tk.Frame(content_row, bg='#c8e6f5', width=750, height=321)
+            max_img_size = (750, 321)
+        img_holder.pack(side='left', padx=(20, 15))
         img_holder.pack_propagate(False)
         self._load_and_place_image(img_holder, img_name, max_size=max_img_size)
 

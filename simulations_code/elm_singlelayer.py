@@ -15,7 +15,7 @@ def compute_heat_index(T, RH):
            0.00072546*T*RH**2 - 0.000003582*T**2*RH**2
 
 # LOAD DATA
-df = pd.read_csv("heat_index_dataset.csv")  
+df = pd.read_csv("heat_index_with_HI.csv")  
 
 features = ["T2M", "T2M_MAX", "T2M_MIN", "RH2M", "WS2M"]
 

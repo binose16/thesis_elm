@@ -1,11 +1,19 @@
 import os
+from pathlib import Path
+import sys
 import pandas as pd
 import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error
 from sklearn.preprocessing import StandardScaler
 import matplotlib.pyplot as plt
-from heat_index_system.cores.enhanced_elm import EnhancedELM
+
+# Allow running the script directly by adding project root to sys.path
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from cores.enhanced_elm import EnhancedELM
 
 # Load dataset
 df = pd.read_csv('heat_index_with_HI.csv')

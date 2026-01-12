@@ -7,7 +7,7 @@ from sklearn.preprocessing import StandardScaler
 import matplotlib.pyplot as plt
 
 # Load dataset
-df = pd.read_csv('heat_index_dataset.csv')
+df = pd.read_csv('heat_index_with_HI.csv')
 
 print("Columns in dataset:", df.columns.tolist())
 

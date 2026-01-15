@@ -41,7 +41,7 @@ X = scaler.fit_transform(X)
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
 # === Hidden Neuron Sizes (More Detailed for Graph)
-hidden_sizes = [1,3,5,10, 20, 50, 100, 200, 500, 1000, 1500, 2000]
+hidden_sizes = [1,3,5,10, 20, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1500, 2000]
 train_rmse = []
 test_rmse = []
 

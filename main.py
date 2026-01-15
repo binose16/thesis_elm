@@ -950,7 +950,7 @@ class HeatIndexForecastingSystem:
             tk.Label(header, text="Algorithm", font=('Segoe UI', 10, 'bold'), bg='#0f3460', fg='#fff').grid(row=0, column=0, sticky='w', padx=5)
             tk.Label(header, text="Result", font=('Segoe UI', 10, 'bold'), bg='#0f3460', fg='#fff', width=8).grid(row=0, column=1, sticky='e', padx=5)
             data = [
-                ("EnhancedELM", "1.9712"),
+                ("Enhanced ELM", "1.9712"),
                 ("ANN", "4.7256"),
                 ("LSTM", "2.0319"),
             ]

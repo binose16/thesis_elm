@@ -42,6 +42,9 @@ def load_and_preprocess_data(path, test_size=0.2, val_size=0.1, random_state=42)
         X_train, y_train = X_train_full, y_train_full
         X_val, y_val = X_test, y_test
 
+    X_raw = df.drop(columns=[target_col]).values.astype(float)
+    raw_feature_means = X_raw.mean(axis=0)
+
     return {
         'X_train': X_train,
         'y_train': y_train,
@@ -50,5 +53,6 @@ def load_and_preprocess_data(path, test_size=0.2, val_size=0.1, random_state=42)
         'X_test': X_test,
         'y_test': y_test,
         'scaler_X': scaler_X,
-        'scaler_y': scaler_y
+        'scaler_y': scaler_y,
+        'raw_feature_means': raw_feature_means
     }

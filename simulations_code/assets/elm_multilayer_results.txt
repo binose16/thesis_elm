@@ -1,0 +1,15 @@
+
+================================================================================
+FINAL SUMMARY - AVERAGE RMSE ACROSS ALL FOLDS:
+================================================================================
+EnhancedELM Fold 1: RMSE = 2.17767, Optimal Hidden = 560
+EnhancedELM Fold 2: RMSE = 3.24983, Optimal Hidden = 646
+EnhancedELM Fold 3: RMSE = 1.88649, Optimal Hidden = 584
+ANN Fold 1: RMSE = 5.89418
+ANN Fold 2: RMSE = 4.33557
+ANN Fold 3: RMSE = 4.05324
+LSTM Fold 1: RMSE = 2.32892
+LSTM Fold 2: RMSE = 1.84601
+LSTM Fold 3: RMSE = 1.91003
+
+Average RMSE per model: {'EnhancedELM': np.float64(2.4379999876674963), 'ANN': np.float64(4.760995179072886), 'LSTM': np.float64(2.0283175819407315)}
